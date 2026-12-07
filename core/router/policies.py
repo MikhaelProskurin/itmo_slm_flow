@@ -40,8 +40,18 @@ class WeightedRule(BaseModel):
     weight: float
 
 
+TPolicyInput = Literal["features", "task"]
+
+
 class Routable(Protocol):
-    """Structural protocol for routing policies; satisfied by any class with a ``call_large_model`` method."""
+    """Structural protocol for routing policies; satisfied by any class with a ``call_large_model`` method.
+
+    A policy may set the class attribute ``INPUT`` to tell ``LMRouter`` what to pass to ``call_large_model``:
+    ``"features"`` (the extracted feature vector, the default when ``INPUT`` is absent) or ``"task"``
+    (the raw ``RAGTask``).
+    """
+
+    INPUT: TPolicyInput
 
     async def call_large_model(self, features: TRoutableFeatures) -> bool:
         """Return ``True`` to route to the large model, ``False`` for the small model."""
@@ -64,6 +74,7 @@ class SLMRoutingPolicy:
         client: LangChain-wrapped chat model that acts as the routing SLM.
     """
     KEY = "slm_routing_policy"
+    INPUT: TPolicyInput = "task"
 
     def __init__(
             self, 
@@ -113,6 +124,8 @@ class WeightedRuleBasedRoutingPolicy:
         min_triggers: Minimum number of rules that must fire to consider LLM routing.
         cumulative_weights_threshold: Minimum total weight of triggered rules required.
     """
+
+    INPUT: TPolicyInput = "features"
 
     def __init__(
         self,
