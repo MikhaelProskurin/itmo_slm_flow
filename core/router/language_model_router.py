@@ -17,9 +17,8 @@ class LMRouter:
 
     Supported modes:
         - ``"slm"`` / ``"llm"``: static routing, always selects the respective model.
-        - ``"dynamic"``: delegates to the per-task ``Routable`` policy. The policy receives the feature
-          vector or the raw ``RAGTask``, depending on its ``INPUT`` attribute (default ``"features"``), so new
-          policies plug in without changing the router.
+        - ``"dynamic-rule-based"``: delegates to a ``WeightedRuleBasedRoutingPolicy`` per task.
+        - ``"dynamic-slm"``: delegates to an SLM-based ``SLMRoutingPolicy`` per task.
 
     Args:
         mode: Routing strategy from ``TRoutingMode``.
@@ -62,18 +61,7 @@ class LMRouter:
             case "dynamic":
                 policy = self.routing_policies[task_instance.name]
 
-                # Any ``Routable`` works: the policy's ``INPUT`` attribute says what it consumes.
-                policy_input = getattr(policy, "INPUT", "features")
-
-                match policy_input:
-                    case "features":
-                        use_large_model_decision = await policy.call_large_model(fvector)
-                    case "task":
-                        use_large_model_decision = await policy.call_large_model(task_instance)
-                    case _:
-                        raise ValueError(
-                            f"Unsupported policy input {policy_input!r} for policy {type(policy).__name__}"
-                        )
+                use_large_model_decision = await policy.call_large_model(fvector, task_instance)
 
                 selection = "_llm" if use_large_model_decision else "_slm"
 

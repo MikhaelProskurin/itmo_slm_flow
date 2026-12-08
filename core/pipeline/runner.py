@@ -115,6 +115,7 @@ class RAGPipelineRunner:
     """
 
     EVALUATION_BUILDER_KEY = "judge"
+    DEFAULT_MAX_RETRIES = 3
 
     def __init__(
             self,
@@ -145,16 +146,9 @@ class RAGPipelineRunner:
     def _evaluation_messages_builder_key(self) -> str:
         return self.EVALUATION_BUILDER_KEY
 
-    DEFAULT_MAX_RETRIES = 6
-
-    def _configure_clients(self, names: tuple[str], model_kwargs: dict[str, Any] | None) -> None:
-        """Instantiate SLM, LLM, and judge clients from model name strings.
-
-        Clients retry transient API errors (e.g. HTTP 429 from a rate-limited upstream provider) with
-        exponential backoff ``DEFAULT_MAX_RETRIES`` times unless ``model_kwargs`` sets ``max_retries``.
-        Without retries a single rate-limited request aborts the whole ``asyncio.gather`` run.
-        """
-        kwargs = {"max_retries": self.DEFAULT_MAX_RETRIES, **(model_kwargs or {})}
+    def _configure_clients(self, names: tuple[str], model_kwargs: dict[str, Any]) -> None:
+        """Instantiate SLM, LLM, and judge clients; retry rate-limited calls unless ``max_retries`` is given."""
+        kwargs = {"max_retries": self.DEFAULT_MAX_RETRIES, **model_kwargs}
         clients = [ChatOpenAI(model=model, **kwargs) for model in names]
         self.slm, self.llm, self.judge = tuple(clients)
 
