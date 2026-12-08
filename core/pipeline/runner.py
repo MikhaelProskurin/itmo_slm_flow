@@ -115,6 +115,7 @@ class RAGPipelineRunner:
     """
 
     EVALUATION_BUILDER_KEY = "judge"
+    DEFAULT_MAX_RETRIES = 3
 
     def __init__(
             self,
@@ -146,8 +147,9 @@ class RAGPipelineRunner:
         return self.EVALUATION_BUILDER_KEY
 
     def _configure_clients(self, names: tuple[str], model_kwargs: dict[str, Any]) -> None:
-        """Instantiate SLM, LLM, and judge clients from model name strings."""
-        clients = [ChatOpenAI(model=model, **model_kwargs) for model in names]
+        """Instantiate SLM, LLM, and judge clients; retry rate-limited calls unless ``max_retries`` is given."""
+        kwargs = {"max_retries": self.DEFAULT_MAX_RETRIES, **model_kwargs}
+        clients = [ChatOpenAI(model=model, **kwargs) for model in names]
         self.slm, self.llm, self.judge = tuple(clients)
 
     def _get_routed_client(self, route: str) -> ChatOpenAI:

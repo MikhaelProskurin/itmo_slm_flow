@@ -7,11 +7,7 @@ from core.router.features import (
     TFeatureVector, 
     RAGFeatureExtractor
 )
-from core.router.policies import (
-    Routable, 
-    SLMRoutingPolicy, 
-    WeightedRuleBasedRoutingPolicy
-)
+from core.router.policies import Routable
 
 TRoutingMode = Literal["slm", "llm", "dynamic"]
 
@@ -65,14 +61,7 @@ class LMRouter:
             case "dynamic":
                 policy = self.routing_policies[task_instance.name]
 
-                if isinstance(policy, WeightedRuleBasedRoutingPolicy):
-                    use_large_model_decision = await policy.call_large_model(fvector)
-
-                elif isinstance(policy, SLMRoutingPolicy):
-                    use_large_model_decision = await policy.call_large_model(task_instance)
-
-                else:
-                    raise ValueError("Unsupported policy type received: %s", type(policy))
+                use_large_model_decision = await policy.call_large_model(fvector, task_instance)
 
                 selection = "_llm" if use_large_model_decision else "_slm"
 

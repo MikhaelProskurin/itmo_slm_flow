@@ -43,7 +43,7 @@ class WeightedRule(BaseModel):
 class Routable(Protocol):
     """Structural protocol for routing policies; satisfied by any class with a ``call_large_model`` method."""
 
-    async def call_large_model(self, features: TRoutableFeatures) -> bool:
+    async def call_large_model(self, fvector: TFeatureVector, task_instance: RAGTask) -> bool:
         """Return ``True`` to route to the large model, ``False`` for the small model."""
         ...
 
@@ -75,13 +75,13 @@ class SLMRoutingPolicy:
         self.message_builder = message_builder
         self.confidence_threshold = confidence_threshold
 
-    async def call_large_model(self, features: TRoutableFeatures) -> bool:
-        """Invoke the SLM with ``features`` and return its routing decision."""
+    async def call_large_model(self, fvector: TFeatureVector, task_instance: RAGTask) -> bool:
+        """Invoke the SLM with ``task_instance`` and return its routing decision."""
         message = self.message_builder.create_message(
             self.KEY,
-            name=features.name,
-            query=features.query,
-            documents=features.documents
+            name=task_instance.name,
+            query=task_instance.query,
+            documents=task_instance.documents
         )
         logger.info("Sending routing request: model=%s", self.client.model_name)
         response: AIMessage = await self.client.ainvoke([message])
@@ -124,9 +124,9 @@ class WeightedRuleBasedRoutingPolicy:
         self.min_triggers = min_triggers
         self.cumulative_weights_threshold = cumulative_weights_threshold
 
-    async def call_large_model(self, features: TRoutableFeatures) -> bool:
+    async def call_large_model(self, fvector: TFeatureVector, task_instance: RAGTask) -> bool:
         """Return ``True`` if triggered rules meet both the count and cumulative weight thresholds."""
-        feature_values = features.model_dump()
+        feature_values = fvector.model_dump()
         triggered_weight = 0.0
         triggered_count = 0
 
