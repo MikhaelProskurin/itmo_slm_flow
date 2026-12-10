@@ -1,0 +1,87 @@
+{
+ "features": [
+  "n_docs",
+  "q_tokens",
+  "q_words",
+  "q_ttr",
+  "q_digits",
+  "q_avg_word_len",
+  "q_questions",
+  "ctx_tokens",
+  "doc_tok_mean",
+  "doc_tok_max",
+  "doc_tok_std",
+  "lex_max",
+  "lex_mean",
+  "lex_min",
+  "lex_std",
+  "lex_gap12",
+  "bm25_max",
+  "bm25_mean",
+  "bm25_min",
+  "bm25_std",
+  "bm25_gap12",
+  "cosL_max",
+  "cosL_mean",
+  "cosL_min",
+  "cosL_std",
+  "cosL_gap12",
+  "cosL_n_above_06",
+  "docdocL_cos_mean",
+  "task"
+ ],
+ "extra_cost_per_task": {
+  "context_compression": 0.0066166109,
+  "question_answering": 0.0037183011,
+  "reranking": 0.0036497346
+ },
+ "thresholds": {
+  "match_rules_cost": 145.7601159349784,
+  "match_slm_router_cost": 5.698343625633607,
+  "quality_90": 68.406325676822,
+  "quality_95": 46.65797304038058,
+  "quality_99": 34.887326771092106
+ },
+ "out_of_fold_at_threshold": {
+  "match_rules_cost": {
+   "to_llm": 0.22,
+   "pct_of_llm_quality": 0.8379,
+   "usd_1k": 1.2023
+  },
+  "match_slm_router_cost": {
+   "to_llm": 0.9175,
+   "pct_of_llm_quality": 1.0018,
+   "usd_1k": 4.6639
+  },
+  "quality_90": {
+   "to_llm": 0.3965,
+   "pct_of_llm_quality": 0.9005,
+   "usd_1k": 2.0646
+  },
+  "quality_95": {
+   "to_llm": 0.5731,
+   "pct_of_llm_quality": 0.9506,
+   "usd_1k": 3.0657
+  },
+  "quality_99": {
+   "to_llm": 0.7352,
+   "pct_of_llm_quality": 0.9902,
+   "usd_1k": 3.9371
+  }
+ },
+ "encoder": {
+  "encoder_name": "BAAI/bge-small-en-v1.5",
+  "query_instruction": "Represent this sentence for searching relevant passages: ",
+  "max_length": 512
+ },
+ "catboost": {
+  "iterations": 400,
+  "depth": 4,
+  "learning_rate": 0.03,
+  "l2_leaf_reg": 5,
+  "random_seed": 0,
+  "verbose": 0,
+  "allow_writing_files": false
+ },
+ "rows": 691
+}
